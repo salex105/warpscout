@@ -111,20 +111,6 @@ mips_arch() {
 
 detect_platform() {
   # Termux reports itself as Linux under uname -s, only -o says Android.
-  case "$(uname -o 2>/dev/null || uname -s)" in
-  Android) OS="android" ;;
-  Linux | GNU/Linux) OS="linux" ;;
-  Darwin) OS="darwin" ;;
-  *) die "Unsupported OS: $(uname -s). Windows builds are on the releases page." ;;
-  esac
-
-  case "$(uname -m)" in
-  x86_64 | amd64) ARCH="amd64" ;;
-  aarch64 | arm64) ARCH="arm64" ;;
-  mips) mips_arch ;;
-  *) die "Unsupported architecture: $(uname -m)." ;;
-  esac
-
   case "$(uname -m)" in
   x86_64 | amd64) ARCH="amd64" ;;
   aarch64 | arm64) ARCH="arm64" ;;
