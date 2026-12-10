@@ -98,7 +98,11 @@ uninstall() {
 }
 
 mips_arch() {
-  case "$(dd if=/bin/sh bs=1 skip=5 count=1 2>/dev/null | od -An -tu1 | tr -d ' ')" in
+  if grep -q "mipsel" /etc/openwrt_release 2>/dev/null || [ "$(uname -m)" = "mipsel" ]; then
+    ARCH="mipsle"
+    return
+  fi
+  case "$(hexdump -s 5 -n 1 -e '1/1 "%u"' /bin/sh 2>/dev/null)" in
   1) ARCH="mipsle" ;;
   2) ARCH="mips" ;;
   *) die "Cannot detect the byte order of this MIPS CPU." ;;
@@ -120,6 +124,15 @@ detect_platform() {
   mips) mips_arch ;;
   *) die "Unsupported architecture: $(uname -m)." ;;
   esac
+
+  case "$(uname -m)" in
+  x86_64 | amd64) ARCH="amd64" ;;
+  aarch64 | arm64) ARCH="arm64" ;;
+  armv5*) ARCH="armv5" ;;
+  mips | mipsel) mips_arch ;;
+  *) die "Unsupported architecture: $(uname -m)." ;;
+  esac
+  
 }
 
 resolve_version() {
